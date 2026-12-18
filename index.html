@@ -25,7 +25,6 @@
       overflow-x: hidden;
     }
 
-    /* Màn hình phong bì */
     #envelope-screen {
       text-align: center;
       animation: fadeIn 0.8s ease;
@@ -62,7 +61,6 @@
       line-height: 1.6;
     }
 
-    /* Màn hình bức thư */
     #letter-screen {
       display: none;
       max-width: 660px;
@@ -164,7 +162,6 @@
       transform: translateY(-2px);
     }
 
-    /* Form lý do khi chọn Không */
     #reason-form {
       display: none;
       margin-top: 22px;
@@ -212,7 +209,6 @@
       flex-wrap: wrap;
     }
 
-    /* Hộp phản hồi cuối cùng */
     #response-box {
       display: none;
       margin-top: 24px;
@@ -344,7 +340,6 @@ Cuối cùng thì, xin lỗi Cún vì nhưng sự mệt mỏi và khó chịu m�
       </div>
     </div>
 
-    <!-- Form hiện ra khi chọn Không -->
     <form id="reason-form" onsubmit="submitDisagreeReason(event)">
       <label for="reason-input">Viết lý do tại sao chúng mình không nên dừng lại:</label>
       <textarea
@@ -358,7 +353,6 @@ Cuối cùng thì, xin lỗi Cún vì nhưng sự mệt mỏi và khó chịu m�
       </div>
     </form>
 
-    <!-- Kết quả sau khi hoàn tất -->
     <div id="response-box">
       <div id="response-message"></div>
       <div id="status-note" class="status-note"></div>
@@ -375,21 +369,26 @@ Cuối cùng thì, xin lỗi Cún vì nhưng sự mệt mỏi và khó chịu m�
     }
 
     async function sendToFormspree(payload) {
+      const formData = new FormData();
+      Object.entries(payload).forEach(([key, value]) => {
+        formData.append(key, value);
+      });
+      formData.append("thoi_gian", new Date().toLocaleString("vi-VN"));
+      formData.append("trang", window.location.href);
+
       const res = await fetch(FORMSPREE_ENDPOINT, {
         method: "POST",
+        body: formData,
         headers: {
-          "Content-Type": "application/json",
           "Accept": "application/json"
-        },
-        body: JSON.stringify({
-          ...payload,
-          thoi_gian: new Date().toLocaleString("vi-VN"),
-          trang: window.location.href
-        })
+        }
       });
+
       if (!res.ok) {
-        throw new Error("Formspree response not ok");
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || "Formspree response not ok");
       }
+      return res;
     }
 
     async function handleAgree() {
@@ -416,7 +415,7 @@ Cuối cùng thì, xin lỗi Cún vì nhưng sự mệt mỏi và khó chịu m�
         });
         statusNote.textContent = "Đã gửi câu trả lời thành công.";
       } catch (err) {
-        statusNote.textContent = "Không gửi được thông báo — vui lòng kiểm tra lại kết nối hoặc Formspree.";
+        statusNote.textContent = "Không gửi được thông báo: " + err.message;
       }
     }
 
@@ -457,7 +456,7 @@ Cuối cùng thì, xin lỗi Cún vì nhưng sự mệt mỏi và khó chịu m�
       } catch (err) {
         submitBtn.disabled = false;
         submitBtn.textContent = "Gửi lý do";
-        alert("Gửi chưa thành công, e thử bấm gửi lại một lần nữa nhé.");
+        alert("Gửi chưa thành công (" + err.message + "). E thử bấm gửi lại một lần nữa nhé.");
       }
     }
 
