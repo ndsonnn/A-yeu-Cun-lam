@@ -114,6 +114,7 @@
       font-size: 1.1rem;
       color: #1e293b;
       margin-bottom: 20px;
+      line-height: 1.6;
     }
 
     .buttons-group {
@@ -160,6 +161,51 @@
     .btn-secondary:hover:not(:disabled) {
       background: #e2e8f0;
       transform: translateY(-2px);
+    }
+
+    #followup-section {
+      display: none;
+      animation: fadeIn 0.45s ease;
+    }
+
+    #continue-form-section {
+      display: none;
+      margin-top: 20px;
+      padding: 22px;
+      border-radius: 16px;
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      animation: fadeIn 0.45s ease;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #9d174d;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .form-textarea {
+      width: 100%;
+      min-height: 130px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid #f9a8d4;
+      background: #ffffff;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: #334155;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .form-textarea:focus {
+      border-color: #db2777;
+      box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.14);
     }
 
     #response-box {
@@ -278,6 +324,7 @@ Cuối cùng thì, xin lỗi Cún vì nhưng sự mệt mỏi và khó chịu m�
 
     <div class="divider"></div>
 
+    <!-- Câu hỏi 1 -->
     <div id="choice-section">
       <div class="question-text">Em có thấy tình yêu của chúng mình đang dần khiến cho cả 2 đứa mệt mỏi không ?</div>
       <div class="buttons-group">
@@ -290,6 +337,37 @@ Cuối cùng thì, xin lỗi Cún vì nhưng sự mệt mỏi và khó chịu m�
       </div>
     </div>
 
+    <!-- Câu hỏi 2 (sau khi chọn Đồng ý ở câu 1) -->
+    <div id="followup-section">
+      <div class="question-text">Vậy chúng mình dừng lại nhé, dù e có chọn như nào a cũng sẽ tôn trọng quyết định của e.</div>
+      <div class="buttons-group">
+        <button id="btn-stop-agree" class="btn btn-secondary" onclick="handleStopAgree()">
+          Đồng ý
+        </button>
+        <button id="btn-stop-disagree" class="btn btn-primary" onclick="handleStopDisagree()">
+          Không
+        </button>
+      </div>
+    </div>
+
+    <!-- Form khi chọn Không ở câu hỏi 2 -->
+    <form id="continue-form-section" onsubmit="submitContinueReason(event)">
+      <label for="continue-reason" class="form-label">
+        Hãy viết những điều khiến Cún nghĩ rằng tình yêu này nên tiếp tục nhé
+      </label>
+      <textarea
+        id="continue-reason"
+        class="form-textarea"
+        placeholder="Viết suy nghĩ của em ở đây..."
+        required
+      ></textarea>
+      <div class="buttons-group">
+        <button id="btn-submit-reason" type="submit" class="btn btn-primary">
+          Gửi cho anh
+        </button>
+      </div>
+    </form>
+
     <div id="response-box">
       <div id="response-message"></div>
       <div id="status-note" class="status-note"></div>
@@ -299,6 +377,8 @@ Cuối cùng thì, xin lỗi Cún vì nhưng sự mệt mỏi và khó chịu m�
 
   <script>
     const FORMSPREE_ENDPOINT = "https://formspree.io/f/xjyreyge";
+    const Q1_TEXT = "Em có thấy tình yêu của chúng mình đang dần khiến cho cả 2 đứa mệt mỏi không ?";
+    const Q2_TEXT = "Vậy chúng mình dừng lại nhé, dù e có chọn như nào a cũng sẽ tôn trọng quyết định của e.";
 
     function openLetter() {
       document.getElementById('envelope-screen').style.display = 'none';
@@ -328,31 +408,32 @@ Cuối cùng thì, xin lỗi Cún vì nhưng sự mệt mỏi và khó chịu m�
       return res;
     }
 
+    function setStatusNote(text) {
+      const statusNote = document.getElementById('status-note');
+      statusNote.textContent = text;
+    }
+
     async function handleAgree() {
       const btnAgree = document.getElementById('btn-agree');
       const btnDisagree = document.getElementById('btn-disagree');
       const choiceSection = document.getElementById('choice-section');
+      const followupSection = document.getElementById('followup-section');
       const responseBox = document.getElementById('response-box');
-      const responseMessage = document.getElementById('response-message');
-      const statusNote = document.getElementById('status-note');
 
       btnAgree.disabled = true;
       btnDisagree.disabled = true;
       choiceSection.style.display = 'none';
-
-      responseBox.className = 'agree';
-      responseMessage.textContent = "Vậy thì mình dừng lại nhé! Mong em luôn hạnh phúc, bình an và gặp thật nhiều điều may mắn. Mong mọi dịu dàng của thể giới này đều dành cho em, dù chúng ta không còn canh nhau...";
-      statusNote.textContent = "Đang ghi nhận câu trả lời...";
-      responseBox.style.display = 'block';
+      followupSection.style.display = 'block';
+      responseBox.style.display = 'none';
 
       try {
         await sendToFormspree({
-          cau_hoi: "Em có thấy tình yêu của chúng mình đang dần khiến cho cả 2 đứa mệt mỏi không ?",
+          buoc: "Cau 1",
+          cau_hoi: Q1_TEXT,
           dap_an: "Đồng ý"
         });
-        statusNote.textContent = "Đã gửi câu trả lời thành công.";
       } catch (err) {
-        statusNote.textContent = "Không gửi được thông báo: " + err.message;
+        console.warn("Không gửi được log câu 1:", err.message);
       }
     }
 
@@ -362,7 +443,6 @@ Cuối cùng thì, xin lỗi Cún vì nhưng sự mệt mỏi và khó chịu m�
       const choiceSection = document.getElementById('choice-section');
       const responseBox = document.getElementById('response-box');
       const responseMessage = document.getElementById('response-message');
-      const statusNote = document.getElementById('status-note');
 
       btnAgree.disabled = true;
       btnDisagree.disabled = true;
@@ -370,41 +450,29 @@ Cuối cùng thì, xin lỗi Cún vì nhưng sự mệt mỏi và khó chịu m�
 
       responseBox.className = 'disagree';
       responseMessage.textContent = "Yêu hãy gọi cho a và cho phép a hỏi lý do nhé";
-      statusNote.textContent = "Đang ghi nhận câu trả lời...";
+      setStatusNote("Đang ghi nhận câu trả lời...");
       responseBox.style.display = 'block';
 
       try {
         await sendToFormspree({
-          cau_hoi: "Em có thấy tình yêu của chúng mình đang dần khiến cho cả 2 đứa mệt mỏi không ?",
+          buoc: "Cau 1",
+          cau_hoi: Q1_TEXT,
           dap_an: "Không"
         });
-        statusNote.textContent = "Đã gửi câu trả lời thành công.";
+        setStatusNote("Đã gửi câu trả lời thành công.");
         launchConfetti();
       } catch (err) {
-        statusNote.textContent = "Không gửi được thông báo: " + err.message;
+        setStatusNote("Không gửi được thông báo: " + err.message);
       }
     }
 
-    function resetChoice() {
-      document.getElementById('btn-agree').disabled = false;
-      document.getElementById('btn-disagree').disabled = false;
-      document.getElementById('response-box').style.display = 'none';
-      document.getElementById('choice-section').style.display = 'block';
-    }
+    async function handleStopAgree() {
+      const btnStopAgree = document.getElementById('btn-stop-agree');
+      const btnStopDisagree = document.getElementById('btn-stop-disagree');
+      const followupSection = document.getElementById('followup-section');
+      const responseBox = document.getElementById('response-box');
+      const responseMessage = document.getElementById('response-message');
 
-    function launchConfetti() {
-      const colors = ['#ec4899', '#f472b6', '#fb7185', '#a855f7', '#fbbf24'];
-      for (let i = 0; i < 65; i++) {
-        const confetti = document.createElement('div');
-        confetti.className = 'confetti';
-        confetti.style.left = Math.random() * 100 + 'vw';
-        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-        confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
-        confetti.style.opacity = Math.random();
-        document.body.appendChild(confetti);
-        setTimeout(() => confetti.remove(), 4000);
-      }
-    }
-  </script>
-</body>
-</html>
+      btnStopAgree.disabled = true;
+      btnStopDisagree.disabled = true;
+      followupSection.style.display = 'none';
