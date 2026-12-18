@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gửi e Cún yêu của a 💌</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Dancing+Script:wght@600;700&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 50%, #e0e7ff 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #334155;
+      overflow-x: hidden;
+    }
+
+    /* Màn hình phong bì */
+    #envelope-screen {
+      text-align: center;
+      animation: fadeIn 0.8s ease;
+    }
+
+    .envelope-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      padding: 40px 32px;
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(236, 72, 153, 0.15);
+      max-width: 400px;
+      width: 100%;
+    }
+
+    .envelope-icon {
+      font-size: 64px;
+      display: inline-block;
+      animation: float 2.5s ease-in-out infinite;
+      margin-bottom: 16px;
+    }
+
+    .envelope-card h1 {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2.3rem;
+      color: #db2777;
+      margin-bottom: 10px;
+    }
+
+    .envelope-card p {
+      font-size: 0.95rem;
+      color: #64748b;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    /* Màn hình bức thư */
+    #letter-screen {
+      display: none;
+      max-width: 660px;
+      width: 100%;
+      background: #fffdfb;
+      padding: 44px 36px;
+      border-radius: 22px;
+      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.1);
+      border: 1px solid #f3e8ff;
+      position: relative;
+      animation: slideUp 0.7s ease;
+    }
+
+    .letter-header {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2.2rem;
+      color: #be185d;
+      margin-bottom: 22px;
+    }
+
+    .letter-body {
+      font-size: 1rem;
+      line-height: 1.9;
+      color: #334155;
+      white-space: pre-line;
+      margin-bottom: 28px;
+      text-align: justify;
+    }
+
+    .letter-signature {
+      text-align: right;
+      font-family: 'Dancing Script', cursive;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #db2777;
+      letter-spacing: 1px;
+      padding-right: 12px;
+      margin-bottom: 32px;
+      text-shadow: 0 2px 10px rgba(219, 39, 119, 0.12);
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, #fbcfe8, transparent);
+      margin: 24px 0;
+    }
+
+    .question-text {
+      text-align: center;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #1e293b;
+      margin-bottom: 20px;
+    }
+
+    .buttons-group {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      padding: 12px 28px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ec4899, #db2777);
+      color: white;
+      box-shadow: 0 8px 20px rgba(219, 39, 119, 0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(219, 39, 119, 0.4);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e2e8f0;
+      transform: translateY(-2px);
+    }
+
+    /* Form lý do khi chọn Không */
+    #reason-form {
+      display: none;
+      margin-top: 22px;
+      padding: 22px;
+      border-radius: 16px;
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      animation: fadeIn 0.4s ease;
+    }
+
+    #reason-form label {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #831843;
+      margin-bottom: 10px;
+    }
+
+    #reason-input {
+      width: 100%;
+      min-height: 110px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid #f9a8d4;
+      background: #ffffff;
+      font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #334155;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #reason-input:focus {
+      border-color: #db2777;
+      box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.12);
+    }
+
+    .reason-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Hộp phản hồi cuối cùng */
+    #response-box {
+      display: none;
+      margin-top: 24px;
+      padding: 22px;
+      border-radius: 16px;
+      text-align: center;
+      animation: fadeIn 0.5s ease;
+    }
+
+    #response-box.agree {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+    }
+
+    #response-box.disagree {
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      color: #9d174d;
+    }
+
+    #response-message {
+      font-size: 1rem;
+      line-height: 1.75;
+      font-weight: 500;
+    }
+
+    .status-note {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: #64748b;
+    }
+
+    .reset-btn {
+      margin-top: 12px;
+      background: transparent;
+      border: none;
+      color: #64748b;
+      font-size: 0.85rem;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .confetti {
+      position: fixed;
+      top: -10px;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 520px) {
+      #letter-screen {
+        padding: 28px 20px;
+      }
+      .letter-body {
+        text-align: left;
+      }
+      .buttons-group {
+        flex-direction: column;
+      }
+      .btn {
+        width: 100%;
+      }
+      .reason-actions .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Màn hình phong bì -->
+  <div id="envelope-screen">
+    <div class="envelope-card">
+      <div class="envelope-icon">💌</div>
+      <h1>Gửi e Cún yêu của a</h1>
+      <p>Có đôi lời thật lòng a muốn gửi đến e. Bấm mở thư để đọc nhé.</p>
+      <button class="btn btn-primary" onclick="openLetter()">Mở thư</button>
+    </div>
+  </div>
+
+  <!-- Màn hình nội dung thư -->
+  <div id="letter-screen">
+    <div class="letter-header">Gửi e Cún yêu của a,</div>
+
+    <div class="letter-body">Chúng mình quen nhau chắc chỉ mới 2 tháng thôi nhỉ. A biết e còn nhiều thiếu sót trong chuyện tình cảm và thực tế a cũng vậy. Đối với 1 thằng như a thì khi a yêu a chỉ biết trao cho e tất cả mọi thứ a có, vì a nghĩ rằng ai cũng đáng được yêu mà phải không e ? Nhưng e ạ, a cũng từng nói rất nhiều rằng "Có những chuyện nếu không phải e trải qua e sẽ không thể biết nó khó chịu đến nhường nào". A không muốn giận e chút nào vì nếu vậy cả a và e đều mệt mà phải không? Chỉ là a không giỏi giấu đi sự khó chịu của a, và a cũng không giỏi giữ chuyện trong lòng vì nếu vậy thì mệt lắm, cuộc sống a vốn đã đủ mệt rồi e ạ. E sẽ không thể hiểu được rằng cái cảm giác mà e muốn nói chuyện với ny e nhưng ny e coi rằng e vô hình, nói qua loa và thậm chí gật gù cho có nó khó chịu như nào đối với a đâu. Cũng đúng, bởi như a nói thì cách a yêu e nó đơn giản lắm, mọi thứ của a đều dành cho e và cuộc sống của a chỉ xoay quanh gia đình a và ny a thôi. E vẫn đang rất hồn nhiên với cái thế giới mới này, thậm chí cũng chưa trải qua tình yêu thật sự nên có lẽ a cũng không thể trách e được. Chỉ là e bảo a rằng "E mong nếu có chuyện thì a sẽ nói ra" và a luôn cố thực hiện điều đó thay vì sống với con người bình thường của a trước khi quen e. Nhưng mà e ơi, có lẽ việc nói ra nhiều lần như vậy cũng khiên e mệt mà phải không ? Giống như hôm qua e nói rằng "Lại nữa rồi" ấy. A cũng đã dành ngày hôm nay để ngẫm xem a có thực sự phản ứng quá với e không Cún ạ. Nhưng xin lỗi Cún nhé, mỗi khi a nghĩ lại nhưng cái khoảnh khắc a vô hình, phiền phức trong mắt e a đều thấy bản thân mình có lẽ không thực sự phù hợp để trở thành mối tình đầu của 1 ai đó e ạ. Ai cũng cần có bạn, a hiểu điều đó, nhưng cũng đâu thể vì thế mà e gạt ny mình sang 1 bên đâu đúng không ? E cứ nhìn vào cách a đối xử với e so với tất cả các mối quan hệ khác e sẽ hiểu mà. Như hôm qua ở Văn phòng ấy, mấy thằng e a và cả bản thân a khi nghĩ lại cũng thấy rằng a giống như một đứa bám đuôi e chứ không phải ny e, và thực sự cái đó khiến a cảm thấy khá chạnh lòng. A chỉ nghĩ rằng tại sao việc đối xử bình thường với a khi có người khác nó lại khó khăn với e đến vậy nhỉ ? Và nếu cứ như vậy thì liệu a còn chấp nhận được đến bao giờ ? A không thể nào cứ rời đi và để lại một cô gái mới lớn như e phải thắc mắc rằng tại sao a lại làm như thế, thế thì a sẽ thành thằng khốn nạn mất. Không phải ai cũng sẽ biết cách để yêu một người cho đến khi họ có được nhiều bài học trong cuộc sống và a cũng không phải ngoại lệ e ạ. A đã trải qua rất nhiều câu chuyện mà a thực sự không muốn nhớ đến, nhưng a vẫn sẽ lấy đấy làm bài học cho mình và đối xử với người sau tốt hơn, và có lẽ e cũng cần như vậy. A thực sự rất yêu e và có lẽ e cũng biết điều đó, nhưng nếu yêu nhau kiểu này thì dần dần a sẽ hèn đi mất. Nếu như a cần phải cầu xin sự chú ý, cầu xin cuộc trò chuyện với ny a thì chắc đây sẽ không còn là tình yêu nữa e ạ, và lúc đấy a sẽ đánh mất bản thân a mất. A cũng từng vụng về như e, từng đánh mất thứ tình cảm mình nhận được và cũng từng là 1 thằng khốn nạn trong câu chuyện của ai đó. Nhưng khi a hoặc họ rời đi, thứ duy nhất giúp a không quá quỵ luỵ là "A đã dành mọi thứ a có, mọi thứ a cho là tốt nhất cho họ, và đó là do a chọn nên không có gì phải hối tiếc cả" chứ không phải là a không biết buồn. A cũng là con người, cũng có cảm xúc chứ đúng không ? Và bài học lớn nhất a rút ra được đó là sẽ không để ny a phải khó chịu về 1 chuyện gì đó sang ngày hôm sau. Thế nên a mới cố gắng sang chỗ e bất chấp chỉ để muốn e nói ra sự khó chịu của e và để a nói ra câu xin lỗi thay vì e bảo rằng "Tạm bỏ qua đi".
+
+Cuối cùng thì, xin lỗi Cún vì nhưng sự mệt mỏi và khó chịu mà a đã mang đến cho e khi e yêu a. A biết việc sống 1 mình ở thành phố mới, đất nước mới không dễ dàng với e chút nào và a cũng vậy. Và nếu tình yêu không thể chữa lành cảm xúc mà chỉ mang đến sự mệt mỏi cho 2 người thì sẽ rất khổ cho cả 2 e ạ. Xin lỗi e vì đã không thể suy nghĩ đơn giản như e muốn và vô tình khiến e phải mệt mỏi với tình yêu này.</div>
+
+    <div class="letter-signature">Sơn</div>
+
+    <div class="divider"></div>
+
+    <div id="choice-section">
+      <div class="question-text">Mình dừng lại nhé !</div>
+      <div class="buttons-group">
+        <button id="btn-agree" class="btn btn-secondary" onclick="handleAgree()">
+          Đồng ý
+        </button>
+        <button id="btn-disagree" class="btn btn-primary" onclick="handleDisagree()">
+          Không
+        </button>
+      </div>
+    </div>
+
+    <!-- Form hiện ra khi chọn Không -->
+    <form id="reason-form" onsubmit="submitDisagreeReason(event)">
+      <label for="reason-input">Viết lý do tại sao chúng mình không nên dừng lại:</label>
+      <textarea
+        id="reason-input"
+        placeholder="Chia sẻ suy nghĩ hoặc lý do của e ở đây nhé..."
+        required
+      ></textarea>
+      <div class="reason-actions">
+        <button type="button" class="btn btn-secondary" onclick="resetChoice()">Quay lại</button>
+        <button type="submit" id="btn-submit-reason" class="btn btn-primary">Gửi lý do</button>
+      </div>
+    </form>
+
+    <!-- Kết quả sau khi hoàn tất -->
+    <div id="response-box">
+      <div id="response-message"></div>
+      <div id="status-note" class="status-note"></div>
+      <button class="reset-btn" onclick="resetChoice()">Chọn lại</button>
+    </div>
+  </div>
+
+  <script>
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/xjyreyge";
+
+    function openLetter() {
+      document.getElementById('envelope-screen').style.display = 'none';
+      document.getElementById('letter-screen').style.display = 'block';
+    }
+
+    async function sendToFormspree(payload) {
+      const res = await fetch(FORMSPREE_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          ...payload,
+          thoi_gian: new Date().toLocaleString("vi-VN"),
+          trang: window.location.href
+        })
+      });
+      if (!res.ok) {
+        throw new Error("Formspree response not ok");
+      }
+    }
+
+    async function handleAgree() {
+      const btnAgree = document.getElementById('btn-agree');
+      const btnDisagree = document.getElementById('btn-disagree');
+      const choiceSection = document.getElementById('choice-section');
+      const responseBox = document.getElementById('response-box');
+      const responseMessage = document.getElementById('response-message');
+      const statusNote = document.getElementById('status-note');
+
+      btnAgree.disabled = true;
+      btnDisagree.disabled = true;
+      choiceSection.style.display = 'none';
+
+      responseBox.className = 'agree';
+      responseMessage.textContent = "Mong rằng cuộc sống sau này của e sẽ luôn tốt đẹp và mọi thứ đến với e đều nhẹ nhàng nhé.";
+      statusNote.textContent = "Đang ghi nhận câu trả lời...";
+      responseBox.style.display = 'block';
+
+      try {
+        await sendToFormspree({
+          cau_hoi: "Mình dừng lại nhé !",
+          dap_an: "Đồng ý"
+        });
+        statusNote.textContent = "Đã gửi câu trả lời thành công.";
+      } catch (err) {
+        statusNote.textContent = "Không gửi được thông báo — vui lòng kiểm tra lại kết nối hoặc Formspree.";
+      }
+    }
+
+    function handleDisagree() {
+      document.getElementById('choice-section').style.display = 'none';
+      document.getElementById('reason-form').style.display = 'block';
+      document.getElementById('reason-input').focus();
+    }
+
+    async function submitDisagreeReason(event) {
+      event.preventDefault();
+      const input = document.getElementById('reason-input');
+      const submitBtn = document.getElementById('btn-submit-reason');
+      const reasonForm = document.getElementById('reason-form');
+      const responseBox = document.getElementById('response-box');
+      const responseMessage = document.getElementById('response-message');
+      const statusNote = document.getElementById('status-note');
+
+      const reasonText = input.value.trim();
+      if (!reasonText) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Đang gửi...";
+
+      try {
+        await sendToFormspree({
+          cau_hoi: "Mình dừng lại nhé !",
+          dap_an: "Không",
+          ly_do_khong_dung_lai: reasonText
+        });
+
+        reasonForm.style.display = 'none';
+        responseBox.className = 'disagree';
+        responseMessage.textContent = "A đã nhận được lời nhắn của e rồi. Cảm ơn e vì đã chia sẻ thật lòng.";
+        statusNote.textContent = "Đã gửi câu trả lời và lý do thành công.";
+        responseBox.style.display = 'block';
+        launchConfetti();
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Gửi lý do";
+        alert("Gửi chưa thành công, e thử bấm gửi lại một lần nữa nhé.");
+      }
+    }
+
+    function resetChoice() {
+      document.getElementById('btn-agree').disabled = false;
+      document.getElementById('btn-disagree').disabled = false;
+      document.getElementById('btn-submit-reason').disabled = false;
+      document.getElementById('btn-submit-reason').textContent = "Gửi lý do";
+      document.getElementById('reason-input').value = "";
+      document.getElementById('reason-form').style.display = 'none';
+      document.getElementById('response-box').style.display = 'none';
+      document.getElementById('choice-section').style.display = 'block';
+    }
+
+    function launchConfetti() {
+      const colors = ['#ec4899', '#f472b6', '#fb7185', '#a855f7', '#fbbf24'];
+      for (let i = 0; i < 65; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        confetti.style.opacity = Math.random();
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 4000);
+      }
+    }
+  </script>
+</body>
+</html>
