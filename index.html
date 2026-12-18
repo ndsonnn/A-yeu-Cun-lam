@@ -162,53 +162,6 @@
       transform: translateY(-2px);
     }
 
-    #reason-form {
-      display: none;
-      margin-top: 22px;
-      padding: 22px;
-      border-radius: 16px;
-      background: #fdf2f8;
-      border: 1px solid #fbcfe8;
-      animation: fadeIn 0.4s ease;
-    }
-
-    #reason-form label {
-      display: block;
-      font-size: 0.95rem;
-      font-weight: 500;
-      color: #831843;
-      margin-bottom: 10px;
-    }
-
-    #reason-input {
-      width: 100%;
-      min-height: 110px;
-      padding: 14px;
-      border-radius: 12px;
-      border: 1px solid #f9a8d4;
-      background: #ffffff;
-      font-family: 'Be Vietnam Pro', sans-serif;
-      font-size: 0.95rem;
-      line-height: 1.6;
-      color: #334155;
-      resize: vertical;
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    #reason-input:focus {
-      border-color: #db2777;
-      box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.12);
-    }
-
-    .reason-actions {
-      display: flex;
-      gap: 10px;
-      justify-content: flex-end;
-      margin-top: 14px;
-      flex-wrap: wrap;
-    }
-
     #response-box {
       display: none;
       margin-top: 24px;
@@ -231,9 +184,9 @@
     }
 
     #response-message {
-      font-size: 1rem;
+      font-size: 1.05rem;
       line-height: 1.75;
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .status-note {
@@ -298,9 +251,6 @@
       .btn {
         width: 100%;
       }
-      .reason-actions .btn {
-        width: 100%;
-      }
     }
   </style>
 </head>
@@ -339,19 +289,6 @@ Cuối cùng thì, xin lỗi Cún vì nhưng sự mệt mỏi và khó chịu m�
         </button>
       </div>
     </div>
-
-    <form id="reason-form" onsubmit="submitDisagreeReason(event)">
-      <label for="reason-input">Viết lý do tại sao chúng mình không nên dừng lại:</label>
-      <textarea
-        id="reason-input"
-        placeholder="Chia sẻ suy nghĩ hoặc lý do của e ở đây nhé..."
-        required
-      ></textarea>
-      <div class="reason-actions">
-        <button type="button" class="btn btn-secondary" onclick="resetChoice()">Quay lại</button>
-        <button type="submit" id="btn-submit-reason" class="btn btn-primary">Gửi lý do</button>
-      </div>
-    </form>
 
     <div id="response-box">
       <div id="response-message"></div>
@@ -419,54 +356,38 @@ Cuối cùng thì, xin lỗi Cún vì nhưng sự mệt mỏi và khó chịu m�
       }
     }
 
-    function handleDisagree() {
-      document.getElementById('choice-section').style.display = 'none';
-      document.getElementById('reason-form').style.display = 'block';
-      document.getElementById('reason-input').focus();
-    }
-
-    async function submitDisagreeReason(event) {
-      event.preventDefault();
-      const input = document.getElementById('reason-input');
-      const submitBtn = document.getElementById('btn-submit-reason');
-      const reasonForm = document.getElementById('reason-form');
+    async function handleDisagree() {
+      const btnAgree = document.getElementById('btn-agree');
+      const btnDisagree = document.getElementById('btn-disagree');
+      const choiceSection = document.getElementById('choice-section');
       const responseBox = document.getElementById('response-box');
       const responseMessage = document.getElementById('response-message');
       const statusNote = document.getElementById('status-note');
 
-      const reasonText = input.value.trim();
-      if (!reasonText) return;
+      btnAgree.disabled = true;
+      btnDisagree.disabled = true;
+      choiceSection.style.display = 'none';
 
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Đang gửi...";
+      responseBox.className = 'disagree';
+      responseMessage.textContent = "Yêu hãy gọi cho a và cho phép a hỏi lý do nhé";
+      statusNote.textContent = "Đang ghi nhận câu trả lời...";
+      responseBox.style.display = 'block';
 
       try {
         await sendToFormspree({
           cau_hoi: "Mình dừng lại nhé !",
-          dap_an: "Không",
-          ly_do_khong_dung_lai: reasonText
+          dap_an: "Không"
         });
-
-        reasonForm.style.display = 'none';
-        responseBox.className = 'disagree';
-        responseMessage.textContent = "A đã nhận được lời nhắn của e rồi. Cảm ơn e vì đã chia sẻ thật lòng.";
-        statusNote.textContent = "Đã gửi câu trả lời và lý do thành công.";
-        responseBox.style.display = 'block';
+        statusNote.textContent = "Đã gửi câu trả lời thành công.";
         launchConfetti();
       } catch (err) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Gửi lý do";
-        alert("Gửi chưa thành công (" + err.message + "). E thử bấm gửi lại một lần nữa nhé.");
+        statusNote.textContent = "Không gửi được thông báo: " + err.message;
       }
     }
 
     function resetChoice() {
       document.getElementById('btn-agree').disabled = false;
       document.getElementById('btn-disagree').disabled = false;
-      document.getElementById('btn-submit-reason').disabled = false;
-      document.getElementById('btn-submit-reason').textContent = "Gửi lý do";
-      document.getElementById('reason-input').value = "";
-      document.getElementById('reason-form').style.display = 'none';
       document.getElementById('response-box').style.display = 'none';
       document.getElementById('choice-section').style.display = 'block';
     }
